@@ -18,6 +18,33 @@ vim.opt.completeopt = { 'menu', 'menuone', 'noselect', 'popup' }
 -- Keep Go's bundled filetype plugin from switching to literal tabs.
 vim.g.go_recommended_style = false
 
+-- Keep sections expanded until explicitly folded.
+vim.opt.foldlevelstart = 99
+vim.api.nvim_create_autocmd({ 'FileType', 'BufWinEnter', 'LspAttach' }, {
+    callback = function(event)
+        local buf = event.buf
+        if vim.bo[buf].buftype ~= '' or vim.bo[buf].filetype == '' then return end
+        local expr
+        if next(vim.lsp.get_clients({ bufnr = buf, method = 'textDocument/foldingRange' })) then
+            expr = 'v:lua.vim.lsp.foldexpr()'
+        else
+            local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+            if lang and vim.treesitter.language.add(lang) and vim.treesitter.query.get(lang, 'folds') then
+                expr = 'v:lua.vim.treesitter.foldexpr()'
+            end
+        end
+        for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+            local opts = vim.wo[win][0]
+            if not opts.diff then
+                if expr and opts.foldexpr ~= expr then opts.foldexpr = expr end
+                local method = expr and 'expr' or 'indent'
+                if opts.foldmethod ~= method then opts.foldmethod = method end
+            end
+        end
+    end,
+})
+vim.keymap.set('n', '<Space>f', 'za', { desc = 'Toggle fold under cursor' })
+
 -- Clear search highlighting with Escape.
 vim.keymap.set('n', '<Esc>', '<Cmd>nohlsearch<CR>', { desc = 'Clear search highlighting' })
 
