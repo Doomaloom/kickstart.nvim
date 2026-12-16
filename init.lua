@@ -28,6 +28,37 @@ for _, key in ipairs { '<C-/>', '<C-_>' } do
     vim.keymap.set('x', key, 'gc', { remap = true, desc = 'Toggle selection comments' })
 end
 
+-- Render a snapshot in its own tab so the original splits and cursor stay intact.
+vim.api.nvim_create_autocmd('FileType', {
+    pattern = 'markdown',
+    callback = function(event)
+        local function toggle()
+            if vim.b.markdown_preview then
+                vim.cmd.close()
+                return
+            end
+
+            local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+            local cursor = vim.api.nvim_win_get_cursor(0)
+            vim.cmd.tabnew()
+            vim.b.markdown_preview = true
+            vim.bo.buftype = 'nofile'
+            vim.bo.bufhidden = 'wipe'
+            vim.bo.buflisted = false
+            vim.bo.swapfile = false
+            vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
+            vim.bo.modifiable = false
+            vim.wo.number = false
+            vim.wo.relativenumber = false
+            vim.wo.statuscolumn = ''
+            vim.api.nvim_win_set_cursor(0, cursor)
+            vim.bo.filetype = 'markdown'
+            vim.keymap.set('n', 'q', toggle, { buffer = true, desc = 'Close Markdown preview' })
+        end
+        vim.keymap.set('n', '<Space>mp', toggle, { buffer = event.buf, desc = 'Toggle Markdown preview' })
+    end,
+})
+
 -- Bootstrap the plugin manager.
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
 if not vim.uv.fs_stat(lazypath) then
@@ -46,6 +77,14 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require('lazy').setup({
+    {
+        'MeanderingProgrammer/render-markdown.nvim',
+        ft = 'markdown',
+        opts = {
+            ignore = function(buf) return not vim.b[buf].markdown_preview end,
+            anti_conceal = { enabled = false },
+        },
+    },
     {
         'nvim-telescope/telescope.nvim',
         dependencies = {

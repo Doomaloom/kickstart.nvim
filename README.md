@@ -48,6 +48,7 @@ configuration. Language-server formatting is available through
 | `Esc` (normal mode) | Clear search highlighting |
 | `Ctrl-/` (normal / visual mode) | Toggle comments on the current line or selected lines |
 | `Space e` | Toggle floating file tree, revealing the current file |
+| `Space m p` | Toggle full-tab Markdown preview including unsaved edits. Press `q` to close it. |
 | `Space s f` | Fuzzy find files in the working directory |
 | `Space s g` | Search project text with ripgrep |
 | `Space s w` | Search for the word under the cursor |
