@@ -55,6 +55,7 @@ vim.api.nvim_create_autocmd('FileType', {
             vim.bo.filetype = 'markdown'
             vim.keymap.set('n', 'q', toggle, { buffer = true, desc = 'Close Markdown preview' })
         end
+        require('which-key').add { { '<Space>m', group = 'Markdown', buffer = event.buf } }
         vim.keymap.set('n', '<Space>mp', toggle, { buffer = event.buf, desc = 'Toggle Markdown preview' })
     end,
 })
@@ -82,6 +83,28 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require('lazy').setup({
+    {
+        'folke/which-key.nvim',
+        event = 'VeryLazy',
+        opts = {
+            delay = 300,
+            win = { border = 'rounded', padding = { 1, 2 } },
+            layout = { spacing = 4 },
+            icons = { mappings = false },
+            triggers = {
+                { '<Space>', mode = 'n' },
+                { 'g', mode = 'n' },
+            },
+            spec = {
+                { '<Space>', group = 'Shortcuts' },
+                { '<Space>g', group = 'Git' },
+                { '<Space>s', group = 'Search' },
+                { '<Space>t', group = 'Trace Trail' },
+                { 'g', group = 'Navigation and code' },
+                { '<Space>?', function() require('which-key').show() end, desc = 'Browse keybindings' },
+            },
+        },
+    },
     {
         'MeanderingProgrammer/render-markdown.nvim',
         ft = 'markdown',

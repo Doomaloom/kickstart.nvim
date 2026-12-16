@@ -43,6 +43,11 @@ configuration. Language-server formatting is available through
 
 ## Keys
 
+In normal mode, pause after `Space` or `g` to see available shortcuts grouped
+by prefix. Press the next key to explore a group, Backspace to go up or Escape
+to dismiss. Use `Space ?` to browse from the top level and `Space s k` to search
+by description. Markdown shortcuts appear in Markdown buffers.
+
 | Key | Action |
 | --- | --- |
 | `Esc` (normal mode) | Clear search highlighting |
