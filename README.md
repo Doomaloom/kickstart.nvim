@@ -65,6 +65,9 @@ configuration. Language-server formatting is available through
 | `Space g h` | Open the current file's Git history in a popup |
 | `Space g s` | Browse uncommitted files in a popup with diff previews |
 | `Space g d` | Toggle an inline diff of the open file against the last commit |
+| `Space t t` | Start or pause LSP jump recording |
+| `Space t v` | View the trace tree |
+| `Space t c` | Clear the trail without changing recording state |
 | `gd` / `gD` | Definition / declaration |
 | `gr` / `gi` | References / implementation |
 | `K` | Hover documentation |
@@ -97,6 +100,23 @@ at your project root or use `:cd` to change it. File and buffer pickers use the
 native fzf matcher. Project text search uses ripgrep as you type; `Ctrl-Space`
 freezes those results so you can fuzzy filter them. Use `Ctrl-n` / `Ctrl-p`
 or arrow keys to navigate, `Enter` to open a result, and `Esc` to close.
+
+## Tracing code
+
+Start recording with `Space t t`, then follow definitions (`gd`), declarations
+(`gD`) and implementations (`gi`). When several destinations are available,
+choose one to record it. Cancelling the picker adds nothing.
+
+Open `Space t v` and press Enter on a visit to jump back and branch from it.
+Close with `q` or Escape. Each visit has its own number, even for the same
+symbol. The arrow points back to the source visit, word and call-site line.
+The triangle marks the last selected or recorded visit.
+
+The tree skips interfaces and lists them below, keeping implementations under
+the preceding caller. Detection and branch matching use LSP document symbols.
+Servers with incomplete symbol ranges may miss interface methods or branches.
+The trail is shared across tabs for this Neovim session. Locations are snapshots
+and can shift after edits.
 
 ## Git blame
 

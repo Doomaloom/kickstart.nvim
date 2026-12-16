@@ -59,6 +59,11 @@ vim.api.nvim_create_autocmd('FileType', {
     end,
 })
 
+local trail = require('trace_trail')
+vim.keymap.set('n', '<Space>tt', trail.toggle, { desc = 'Toggle LSP trace recording' })
+vim.keymap.set('n', '<Space>tv', trail.open, { desc = 'View LSP trace tree' })
+vim.keymap.set('n', '<Space>tc', trail.clear, { desc = 'Clear LSP trace' })
+
 -- Bootstrap the plugin manager.
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
 if not vim.uv.fs_stat(lazypath) then
@@ -292,10 +297,10 @@ require('lazy').setup({
                     local function map(keys, action, desc)
                         vim.keymap.set('n', keys, action, { buffer = event.buf, desc = desc })
                     end
-                    map('gd', vim.lsp.buf.definition, 'Go to definition')
-                    map('gD', vim.lsp.buf.declaration, 'Go to declaration')
+                    map('gd', trail.track('definition', 'gd'), 'Go to definition')
+                    map('gD', trail.track('declaration', 'gD'), 'Go to declaration')
                     map('gr', vim.lsp.buf.references, 'Find references')
-                    map('gi', vim.lsp.buf.implementation, 'Go to implementation')
+                    map('gi', trail.track('implementation', 'gi'), 'Go to implementation')
                     map('K', vim.lsp.buf.hover, 'Hover documentation')
                     map('grn', vim.lsp.buf.rename, 'Rename symbol')
                     map('gra', vim.lsp.buf.code_action, 'Code action')
